@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-kagi-vault
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.kagivaultgovernance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-kagi-vault")
+  (:iri-base "https://itonami.cloud/ns/kagi-vault-governance#")
+
+  (class :kagi-vault-governance/VaultPhaseGate
+    (:extends [:kotoba/Resource])
+    (:implements [:kagi-vault-governance/DomainGovernedArtifact])
+    (:primary-key :kagi-vault-governance/gateId)
+    (:required [:kagi-vault-governance/gateId :kagi-vault-governance/phaseNumber :kagi-vault-governance/gateStatus :kagi-vault-governance/decidedAt :kagi-vault-governance/requiresApproval :kagi-vault-governance/governorVersion])
+    (:invariant "∀ gate ∈ VaultPhaseGate: gate.phaseNumber ≥ 0 ∧ gate.phaseNumber is monotonically non-decreasing unless a rollback is authorized by the acce")
+    (:meaning "Enforces that phase transitions are monotonic and never regress to a lower phase without explicit rollback authorization."))
+
+  (class :kagi-vault-governance/LedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:kagi-vault-governance/DomainGovernedArtifact])
+    (:primary-key :kagi-vault-governance/entryId)
+    (:required [:kagi-vault-governance/entryId :kagi-vault-governance/previousHash :kagi-vault-governance/entryHash :kagi-vault-governance/recordedAt :kagi-vault-governance/chainValid :kagi-vault-governance/actionKind :kagi-vault-governance/gateId])
+    (:invariant "∀ entry ∈ LedgerEntry: entry.previousHash = hash(entry_{n-1}) ∧ entry.entryHash = hash(canonical(entry)) ∧ chainValid(entry) ⟹ chainValid(en")
+    (:meaning "Guarantees that the append-only ledger is tamper-evident by enforcing hash-chain continuity."))
+
+  (class :kagi-vault-governance/FieldTaxonomy
+    (:extends [:kotoba/Resource])
+    (:implements [:kagi-vault-governance/DomainGovernedArtifact])
+    (:primary-key :kagi-vault-governance/taxonomyId)
+    (:required [:kagi-vault-governance/taxonomyId :kagi-vault-governance/fieldName :kagi-vault-governance/sealRequirement :kagi-vault-governance/postQuantumReady :kagi-vault-governance/taxonomyVersion])
+    (:invariant "∀ property p ∈ VaultMount ∪ FieldTaxonomy ∪ PaymentGate ∪ GovernanceDecision: p ∉ {vmk, compartmentKey, dek, unlockMaterial, plaintext}.")
+    (:meaning "Enforces the architectural boundary that this surface never receives, stores, or processes any unlock material, VMK, compartment key, or per"))
+
+  (class :kagi-vault-governance/PaymentGate
+    (:extends [:kotoba/Resource])
+    (:implements [:kagi-vault-governance/DomainGovernedArtifact])
+    (:primary-key :kagi-vault-governance/paymentGateId)
+    (:required [:kagi-vault-governance/paymentGateId :kagi-vault-governance/gateType :kagi-vault-governance/amountMicro :kagi-vault-governance/currencyCode :kagi-vault-governance/isActive :kagi-vault-governance/lastEvaluatedAt])
+    (:invariant "∀ decision ∈ GovernanceDecision: decision.isDeterministic = true ∧ ∀ (facts₁, facts₂) with hash(facts₁) = hash(facts₂): verdict(facts₁) = ve")
+    (:meaning "Guarantees that governance decisions are pure functions of their inputs — the same facts always produce the same verdict."))
+
+  (class :kagi-vault-governance/VaultMount
+    (:extends [:kotoba/Resource])
+    (:implements [:kagi-vault-governance/DomainGovernedArtifact])
+    (:primary-key :kagi-vault-governance/mountId)
+    (:required [:kagi-vault-governance/mountId :kagi-vault-governance/mountPath :kagi-vault-governance/dispatchNamespace :kagi-vault-governance/guestArtifactHash :kagi-vault-governance/deployedAt :kagi-vault-governance/isHealthy :kagi-vault-governance/paymentGateId])
+    (:invariant "∀ gate ∈ PaymentGate: ¬(isActive(gate) ∧ ¬isActive(gate_prev)) unless a ledger entry records the re-enablement.")
+    (:meaning "Ensures that payment gate state changes are recorded in the ledger and that a disabled gate cannot be silently re-enabled."))
+
+  (class :kagi-vault-governance/GovernanceDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:kagi-vault-governance/DomainGovernedArtifact])
+    (:primary-key :kagi-vault-governance/decisionId)
+    (:required [:kagi-vault-governance/decisionId :kagi-vault-governance/decisionKind :kagi-vault-governance/inputFingerprint :kagi-vault-governance/outputVerdict :kagi-vault-governance/computedAt :kagi-vault-governance/isDeterministic :kagi-vault-governance/taxonomyId :kagi-vault-governance/mountId :kagi-vault-governance/entryId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A pure decision record computed by the WASM guest from kagi.phase, kagi.ledger, and kagitaba.field facts. Decisions are deterministic and reproducible — the same inputs always yiel"))
+
+  (relation :kagi-vault-governance/phaseGateLedgerEntry
+    (:from :kagi-vault-governance/VaultPhaseGate)
+    (:to :kagi-vault-governance/LedgerEntry)
+    (:foreign-key :kagi-vault-governance/gateId))
+
+  (relation :kagi-vault-governance/fieldTaxonomyGovernanceDecision
+    (:from :kagi-vault-governance/FieldTaxonomy)
+    (:to :kagi-vault-governance/GovernanceDecision)
+    (:foreign-key :kagi-vault-governance/taxonomyId))
+
+  (relation :kagi-vault-governance/paymentGateVaultMount
+    (:from :kagi-vault-governance/PaymentGate)
+    (:to :kagi-vault-governance/VaultMount)
+    (:foreign-key :kagi-vault-governance/paymentGateId))
+
+  (relation :kagi-vault-governance/vaultMountGovernanceDecision
+    (:from :kagi-vault-governance/VaultMount)
+    (:to :kagi-vault-governance/GovernanceDecision)
+    (:foreign-key :kagi-vault-governance/mountId))
+
+  (relation :kagi-vault-governance/ledgerEntryGovernanceDecision
+    (:from :kagi-vault-governance/LedgerEntry)
+    (:to :kagi-vault-governance/GovernanceDecision)
+    (:foreign-key :kagi-vault-governance/entryId))
+
+  (action :kagi-vault-governance/advance-phase-gate
+    (:target :kagi-vault-governance/VaultPhaseGate)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Advances the vault to the next rollout phase. Records a new ledger entry and updates the gate status. No unlock material is involved — this is a pure governance transition."))
+
+  (action :kagi-vault-governance/verify-ledger-chain
+    (:target :kagi-vault-governance/LedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Recomputes the hash chain from genesis to the specified entry and sets chainValid accordingly. Detects any tampering in the append-only ledger."))
+
+  (action :kagi-vault-governance/classify-field-shape
+    (:target :kagi-vault-governance/FieldTaxonomy)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Classifies an item field against the kagitaba taxonomy, determining what must be sealed before storage. Returns the seal requirement without ever receiving the field's plaintext va"))
+
+  (action :kagi-vault-governance/evaluate-payment-gate
+    (:target :kagi-vault-governance/PaymentGate)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Evaluates whether a request is authorized to proceed based on the current payment gate state. Updates lastEvaluatedAt and returns allow/deny."))
+
+  (action :kagi-vault-governance/deploy-vault-mount
+    (:target :kagi-vault-governance/VaultMount)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a new deployment of the kagi worker, updating the guest artifact hash and dispatch namespace. Triggers a health check and sets isHealthy."))
+
+  (action :kagi-vault-governance/record-governance-decision
+    (:target :kagi-vault-governance/GovernanceDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends a new governance decision record computed by the WASM guest. Links the decision to the relevant phase gate, ledger entry, and field taxonomy inputs."))
+
+)
