@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { VaultPhaseGate } from './VaultPhaseGate.js';
 import type { GovernanceDecision } from './GovernanceDecision.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,32 +17,34 @@ import type {
 
 export namespace LedgerEntry {
   export type PropertyKeys =
-    | 'actionKind'
+    | 'canonicalTargetId'
     | 'chainValid'
     | 'createdAt'
+    | 'currentHash'
     | 'egressPermitted'
-    | 'entryHash'
-    | 'entryId'
+    | 'entityId'
+    | 'eventType'
     | 'executionMode'
-    | 'gateId'
     | 'governanceStatus'
+    | 'ontologyVerificationState'
     | 'previousHash'
     | 'recordedAt'
+    | 'repositoryAnchorId'
+    | 'sequenceNumber'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governanceDecisions: GovernanceDecision.ObjectSet;
-    readonly phaseGate: $SingleLinkAccessor<VaultPhaseGate>;
+    readonly recordedDecisions: GovernanceDecision.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActionKind'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly actionKind: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -59,21 +60,27 @@ export namespace LedgerEntry {
     /**
      *   property status: active
      *
+     *   display name: 'CurrentHash'
+     */
+    readonly currentHash: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EntryHash'
+     *   display name: 'EntityId'
      */
-    readonly entryHash: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'EntryId'
+     *   display name: 'EventType'
      */
-    readonly entryId: $PropType['string'];
+    readonly eventType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -83,15 +90,15 @@ export namespace LedgerEntry {
     /**
      *   property status: active
      *
-     *   display name: 'GateId'
-     */
-    readonly gateId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -104,6 +111,18 @@ export namespace LedgerEntry {
      *   display name: 'RecordedAt'
      */
     readonly recordedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SequenceNumber'
+     */
+    readonly sequenceNumber: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -137,17 +156,17 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'LedgerEntry';
-  primaryKeyApiName: 'entryId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: LedgerEntry.ObjectSet;
     props: LedgerEntry.Props;
     linksType: LedgerEntry.Links;
     strictProps: LedgerEntry.StrictProps;
-    requiredProps: 'entryId';
+    requiredProps: 'entityId';
     apiName: 'LedgerEntry';
-    description: "An append-only entry in the vault's hash-chain audit ledger. Each entry references the prior entry's hash, forming a tamper-evident chain. Entries record governance decisions, not";
-    displayName: 'Tamper-Evident Ledger Entry';
+    description: 'An append-only, tamper-evident ledger entry recording a governance event. Each entry chains to its predecessor via a hash, forming an immutable audit trail.';
+    displayName: 'Ledger Entry';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,25 +174,24 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governanceDecisions: $ObjectMetadata.Link<GovernanceDecision, true>;
-      phaseGate: $ObjectMetadata.Link<VaultPhaseGate, false>;
+      recordedDecisions: $ObjectMetadata.Link<GovernanceDecision, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entryId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ActionKind'
+       *   display name: 'CanonicalTargetId'
        */
-      actionKind: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -189,21 +207,27 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CurrentHash'
+       */
+      currentHash: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntryHash'
+       *   display name: 'EntityId'
        */
-      entryHash: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntryId'
+       *   display name: 'EventType'
        */
-      entryId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      eventType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,15 +237,15 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GateId'
-       */
-      gateId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -237,6 +261,18 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SequenceNumber'
+       */
+      sequenceNumber: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -249,7 +285,7 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
     };
     rid: 'ri.LedgerEntry';
     status: 'ACTIVE';
-    titleProperty: 'entryId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +295,7 @@ export const LedgerEntry = {
   type: 'object',
   apiName: 'LedgerEntry',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entryId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.LedgerEntry',

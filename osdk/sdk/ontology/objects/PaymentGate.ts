@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { VaultMount } from './VaultMount.js';
+import type { VaultPhaseGate } from './VaultPhaseGate.js';
+import type { GovernanceDecision } from './GovernanceDecision.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +18,40 @@ import type {
 
 export namespace PaymentGate {
   export type PropertyKeys =
-    | 'amountMicro'
+    | 'amountRequested'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'currencyCode'
     | 'egressPermitted'
+    | 'entityId'
+    | 'evaluatedAt'
     | 'executionMode'
-    | 'gateType'
+    | 'gateTarget'
     | 'governanceStatus'
-    | 'isActive'
-    | 'lastEvaluatedAt'
-    | 'paymentGateId'
+    | 'ontologyVerificationState'
+    | 'paymentStatus'
+    | 'repositoryAnchorId'
+    | 'settlementConfirmed'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly vaultMounts: VaultMount.ObjectSet;
+    readonly authorizingPayments: VaultPhaseGate.ObjectSet;
+    readonly influencingDecision: $SingleLinkAccessor<GovernanceDecision>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AmountMicro'
+     *   display name: 'AmountRequested'
      */
-    readonly amountMicro: $PropType['integer'] | undefined;
+    readonly amountRequested: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,15 +61,21 @@ export namespace PaymentGate {
     /**
      *   property status: active
      *
-     *   display name: 'CurrencyCode'
-     */
-    readonly currencyCode: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'EvaluatedAt'
+     */
+    readonly evaluatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -68,9 +85,9 @@ export namespace PaymentGate {
     /**
      *   property status: active
      *
-     *   display name: 'GateType'
+     *   display name: 'GateTarget'
      */
-    readonly gateType: $PropType['string'] | undefined;
+    readonly gateTarget: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +97,27 @@ export namespace PaymentGate {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastEvaluatedAt'
+     *   display name: 'PaymentStatus'
      */
-    readonly lastEvaluatedAt: $PropType['timestamp'] | undefined;
+    readonly paymentStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PaymentGateId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly paymentGateId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SettlementConfirmed'
+     */
+    readonly settlementConfirmed: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +151,16 @@ export interface PaymentGate extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'PaymentGate';
-  primaryKeyApiName: 'paymentGateId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: PaymentGate.ObjectSet;
     props: PaymentGate.Props;
     linksType: PaymentGate.Links;
     strictProps: PaymentGate.StrictProps;
-    requiredProps: 'paymentGateId';
+    requiredProps: 'entityId';
     apiName: 'PaymentGate';
-    description: 'A payment gate record that controls access to the kagi surface via subscription or one-time payment. The gate is evaluated before any governance decision is returned.';
+    description: 'A payment evaluation record that determines whether a phase gate advance or vault mount deployment is financially authorized.';
     displayName: 'Payment Gate';
     icon: {
       type: 'blueprint';
@@ -146,24 +169,31 @@ export interface PaymentGate extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      vaultMounts: $ObjectMetadata.Link<VaultMount, true>;
+      authorizingPayments: $ObjectMetadata.Link<VaultPhaseGate, true>;
+      influencingDecision: $ObjectMetadata.Link<GovernanceDecision, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'paymentGateId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AmountMicro'
+       *   display name: 'AmountRequested'
        */
-      amountMicro: $PropertyDef<'integer', 'nullable', 'single'>;
+      amountRequested: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,15 +203,21 @@ export interface PaymentGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CurrencyCode'
-       */
-      currencyCode: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EvaluatedAt'
+       */
+      evaluatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,9 +227,9 @@ export interface PaymentGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GateType'
+       *   display name: 'GateTarget'
        */
-      gateType: $PropertyDef<'string', 'nullable', 'single'>;
+      gateTarget: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +239,27 @@ export interface PaymentGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastEvaluatedAt'
+       *   display name: 'PaymentStatus'
        */
-      lastEvaluatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      paymentStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PaymentGateId'
+       *   display name: 'RepositoryAnchorId'
        */
-      paymentGateId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SettlementConfirmed'
+       */
+      settlementConfirmed: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +275,7 @@ export interface PaymentGate extends $ObjectTypeDefinition {
     };
     rid: 'ri.PaymentGate';
     status: 'ACTIVE';
-    titleProperty: 'paymentGateId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +285,7 @@ export const PaymentGate = {
   type: 'object',
   apiName: 'PaymentGate',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'paymentGateId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.PaymentGate',

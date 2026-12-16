@@ -3,8 +3,30 @@ export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami
 export const ONTOLOGY_NAMESPACE = "cloud.itonami.kagivaultgovernance" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiKagiVault" as const;
 export const ONTOLOGY_DISPLAY_NAME = "Kagi Vault Governance Ontology" as const;
-export const ONTOLOGY_SUMMARY = "A Palantir Foundry ontology modelling the key-less governance surface of the itonami sovereign secrets vault — phase gates, tamper-evident ledger entries, field taxonomies, and payment gates — without" as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
+export const ONTOLOGY_SUMMARY = "A Palantir Foundry ontology modelling the key-less governance surface of the itonami sovereign secrets vault — phase gates, field taxonomy, payment gates, ledger integrity, and access-governor decisio" as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "kagiVaultGovernanceToRepositoryAnchor",
+    "fromObject": "VaultPhaseGate",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "kagiVaultGovernanceToCanonicalParent",
+    "fromObject": "VaultPhaseGate",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 2 as const;
 export const SDK_PACKAGE_NAME = "@itonami/kagi-vault-governance-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
@@ -17,37 +39,37 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "VaultPhaseGate": "gateId",
-  "LedgerEntry": "entryId",
-  "FieldTaxonomy": "taxonomyId",
-  "PaymentGate": "paymentGateId",
-  "VaultMount": "mountId",
-  "GovernanceDecision": "decisionId"
+  "VaultPhaseGate": "entityId",
+  "FieldTaxonomy": "entityId",
+  "LedgerEntry": "entityId",
+  "PaymentGate": "entityId",
+  "VaultMount": "entityId",
+  "GovernanceDecision": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
   "advance-phase-gate": {
     "objectType": "VaultPhaseGate",
-    "primaryKey": "gateId"
-  },
-  "verify-ledger-chain": {
-    "objectType": "LedgerEntry",
-    "primaryKey": "entryId"
+    "primaryKey": "entityId"
   },
   "classify-field-shape": {
     "objectType": "FieldTaxonomy",
-    "primaryKey": "taxonomyId"
-  },
-  "evaluate-payment-gate": {
-    "objectType": "PaymentGate",
-    "primaryKey": "paymentGateId"
+    "primaryKey": "entityId"
   },
   "deploy-vault-mount": {
     "objectType": "VaultMount",
-    "primaryKey": "mountId"
+    "primaryKey": "entityId"
+  },
+  "evaluate-payment-gate": {
+    "objectType": "PaymentGate",
+    "primaryKey": "entityId"
   },
   "record-governance-decision": {
     "objectType": "GovernanceDecision",
-    "primaryKey": "decisionId"
+    "primaryKey": "entityId"
+  },
+  "verify-ledger-chain": {
+    "objectType": "LedgerEntry",
+    "primaryKey": "entityId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;

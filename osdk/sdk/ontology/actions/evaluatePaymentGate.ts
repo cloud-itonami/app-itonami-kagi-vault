@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace evaluatePaymentGate {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    amountMicro: {
-      displayName: 'AmountMicro';
+    amountRequested: {
+      displayName: 'AmountRequested';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'double';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -23,17 +29,23 @@ export namespace evaluatePaymentGate {
       nullable: false;
       type: 'timestamp';
     };
-    currencyCode: {
-      displayName: 'CurrencyCode';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    evaluatedAt: {
+      displayName: 'EvaluatedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -41,8 +53,8 @@ export namespace evaluatePaymentGate {
       nullable: false;
       type: 'string';
     };
-    gateType: {
-      displayName: 'GateType';
+    gateTarget: {
+      displayName: 'GateTarget';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,23 +65,29 @@ export namespace evaluatePaymentGate {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    lastEvaluatedAt: {
-      displayName: 'LastEvaluatedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    paymentGateId: {
-      displayName: 'PaymentGateId';
+    paymentStatus: {
+      displayName: 'PaymentStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    settlementConfirmed: {
+      displayName: 'SettlementConfirmed';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,28 +104,34 @@ export namespace evaluatePaymentGate {
   };
 
   /**
-   * Evaluates whether a request is authorized to proceed based on the current payment gate state. Updates lastEvaluatedAt and returns allow/deny.
+   * Evaluate whether a payment gate should be APPROVED, REJECTED, or left PENDING based on the requested amount and the associated phase gate requirements.
    */
   export interface Params {
-    readonly amountMicro: ActionParam.PrimitiveType<'integer'>;
+    readonly amountRequested: ActionParam.PrimitiveType<'double'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly currencyCode: ActionParam.PrimitiveType<'string'>;
-
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
+    readonly evaluatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly gateType: ActionParam.PrimitiveType<'string'>;
+    readonly gateTarget: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly lastEvaluatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly paymentStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly paymentGateId: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly settlementConfirmed?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace evaluatePaymentGate {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Evaluates whether a request is authorized to proceed based on the current payment gate state. Updates lastEvaluatedAt and returns allow/deny.
+     * Evaluate whether a payment gate should be APPROVED, REJECTED, or left PENDING based on the requested amount and the associated phase gate requirements.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: evaluatePaymentGate.Params,
@@ -132,29 +156,32 @@ export namespace evaluatePaymentGate {
 }
 
 /**
- * Evaluates whether a request is authorized to proceed based on the current payment gate state. Updates lastEvaluatedAt and returns allow/deny.
+ * Evaluate whether a payment gate should be APPROVED, REJECTED, or left PENDING based on the requested amount and the associated phase gate requirements.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} amountMicro
+ * @param {ActionParam.PrimitiveType<"double">} amountRequested
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} currencyCode
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"timestamp">} [evaluatedAt]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} gateType
+ * @param {ActionParam.PrimitiveType<"string">} gateTarget
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastEvaluatedAt]
- * @param {ActionParam.PrimitiveType<"string">} paymentGateId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} paymentStatus
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [settlementConfirmed]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface evaluatePaymentGate extends ActionDefinition<evaluatePaymentGate.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'evaluatePaymentGate';
-    description: 'Evaluates whether a request is authorized to proceed based on the current payment gate state. Updates lastEvaluatedAt and returns allow/deny.';
+    description: 'Evaluate whether a payment gate should be APPROVED, REJECTED, or left PENDING based on the requested amount and the associated phase gate requirements.';
     displayName: 'Evaluate Payment Gate';
     modifiedEntities: {
       PaymentGate: {

@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-kagi-vault under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,46 +128,24 @@ export const objVaultPhaseGate = defineObject({
   apiName: "VaultPhaseGate",
   displayName: "Vault Phase Gate",
   pluralDisplayName: "Vault Phase Gates",
-  description: "A staged rollout gate that determines whether a given phase of the vault is accessible. Phase gates are pure decisions computed by the WASM guest from kagi.phase facts; no unlock m",
-  primaryKeyPropertyApiName: "gateId",
-  titlePropertyApiName: "gateId",
+  description: "A staged rollout gate that controls which phase of the vault lifecycle a given artifact may reach. Phase 0 is the public key-less surface; higher phases unlock governed operations.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    gateId: str(),
+    entityId: str(),
     phaseNumber: int(),
     gateStatus: str(),
-    decidedAt: ts(),
-    requiresApproval: bool(),
-    governorVersion: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objLedgerEntry = defineObject({
-  apiName: "LedgerEntry",
-  displayName: "Tamper-Evident Ledger Entry",
-  pluralDisplayName: "Tamper-Evident Ledger Entrys",
-  description: "An append-only entry in the vault's hash-chain audit ledger. Each entry references the prior entry's hash, forming a tamper-evident chain. Entries record governance decisions, not",
-  primaryKeyPropertyApiName: "entryId",
-  titlePropertyApiName: "entryId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entryId: str(),
-    previousHash: str(),
-    entryHash: str(),
-    recordedAt: ts(),
-    chainValid: bool(),
-    actionKind: str(),
-    gateId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    openedAt: ts(),
+    closedAt: ts(),
+    requiresPayment: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -133,20 +155,50 @@ export const objFieldTaxonomy = defineObject({
   apiName: "FieldTaxonomy",
   displayName: "Field Taxonomy",
   pluralDisplayName: "Field Taxonomys",
-  description: "A classification record from kagitaba.field that defines what fields must be sealed before storage. The taxonomy is public — it describes shape, not content.",
-  primaryKeyPropertyApiName: "taxonomyId",
-  titlePropertyApiName: "taxonomyId",
+  description: "A classification record for a kagitaba field shape — the structural metadata that describes how a secret item's fields are shaped without ever exposing their values.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    taxonomyId: str(),
-    fieldName: str(),
-    sealRequirement: str(),
-    postQuantumReady: bool(),
-    taxonomyVersion: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    fieldShape: str(),
+    classificationTier: str(),
+    statusLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objLedgerEntry = defineObject({
+  apiName: "LedgerEntry",
+  displayName: "Ledger Entry",
+  pluralDisplayName: "Ledger Entrys",
+  description: "An append-only, tamper-evident ledger entry recording a governance event. Each entry chains to its predecessor via a hash, forming an immutable audit trail.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    sequenceNumber: int(),
+    previousHash: str(),
+    currentHash: str(),
+    eventType: str(),
+    recordedAt: ts(),
+    chainValid: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -156,21 +208,24 @@ export const objPaymentGate = defineObject({
   apiName: "PaymentGate",
   displayName: "Payment Gate",
   pluralDisplayName: "Payment Gates",
-  description: "A payment gate record that controls access to the kagi surface via subscription or one-time payment. The gate is evaluated before any governance decision is returned.",
-  primaryKeyPropertyApiName: "paymentGateId",
-  titlePropertyApiName: "paymentGateId",
+  description: "A payment evaluation record that determines whether a phase gate advance or vault mount deployment is financially authorized.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    paymentGateId: str(),
-    gateType: str(),
-    amountMicro: int(),
-    currencyCode: str(),
-    isActive: bool(),
-    lastEvaluatedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    gateTarget: str(),
+    amountRequested: dbl(),
+    paymentStatus: str(),
+    evaluatedAt: ts(),
+    settlementConfirmed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -180,22 +235,23 @@ export const objVaultMount = defineObject({
   apiName: "VaultMount",
   displayName: "Vault Mount",
   pluralDisplayName: "Vault Mounts",
-  description: "A deployment mount record representing the HTTP envelope that exposes the vault's key-less surface at app.itonami.cloud/kagi. Tracks deployment state and dispatch routing.",
-  primaryKeyPropertyApiName: "mountId",
-  titlePropertyApiName: "mountId",
+  description: "A deployment record for mounting the kagi surface at a given endpoint. Each mount binds a phase gate, a field taxonomy scope, and a ledger checkpoint.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    mountId: str(),
+    entityId: str(),
     mountPath: str(),
-    dispatchNamespace: str(),
-    guestArtifactHash: str(),
+    deployStatus: str(),
+    guestDigest: str(),
     deployedAt: ts(),
-    isHealthy: bool(),
-    paymentGateId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -205,174 +261,200 @@ export const objGovernanceDecision = defineObject({
   apiName: "GovernanceDecision",
   displayName: "Governance Decision",
   pluralDisplayName: "Governance Decisions",
-  description: "A pure decision record computed by the WASM guest from kagi.phase, kagi.ledger, and kagitaba.field facts. Decisions are deterministic and reproducible — the same inputs always yiel",
-  primaryKeyPropertyApiName: "decisionId",
-  titlePropertyApiName: "decisionId",
+  description: "An access-governor decision record — the authoritative ruling on whether a requested operation is permitted, denied, or deferred, produced by the Kotoba guest decision engine.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    decisionId: str(),
-    decisionKind: str(),
-    inputFingerprint: str(),
-    outputVerdict: str(),
-    computedAt: ts(),
-    isDeterministic: bool(),
-    taxonomyId: str(),
-    mountId: str(),
-    entryId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    decisionOutcome: str(),
+    decisionRationale: str(),
+    governorId: str(),
+    decidedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkPhaseGateLedgerEntry = defineLink({
-  apiName: "phaseGateLedgerEntry",
+export const linkPhaseGateGovernsMount = defineLink({
+  apiName: "phaseGateGovernsMount",
   one: {
     object: objVaultPhaseGate,
     metadata: {
-      apiName: "ledgerEntries",
-      displayName: "ledgerEntries",
-      pluralDisplayName: "ledgerEntries",
+      apiName: "governedMounts",
+      displayName: "governedMounts",
+      pluralDisplayName: "governedMounts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objLedgerEntry,
+    object: objVaultMount,
     metadata: {
-      apiName: "phaseGate",
-      displayName: "phaseGate",
-      pluralDisplayName: "phaseGate",
+      apiName: "governingPhaseGate",
+      displayName: "governingPhaseGate",
+      pluralDisplayName: "governingPhaseGate",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "gateId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkFieldTaxonomyGovernanceDecision = defineLink({
-  apiName: "fieldTaxonomyGovernanceDecision",
+export const linkFieldTaxonomyClassifiesMount = defineLink({
+  apiName: "fieldTaxonomyClassifiesMount",
   one: {
     object: objFieldTaxonomy,
     metadata: {
-      apiName: "governanceDecisions",
-      displayName: "governanceDecisions",
-      pluralDisplayName: "governanceDecisions",
+      apiName: "classifiedMounts",
+      displayName: "classifiedMounts",
+      pluralDisplayName: "classifiedMounts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objGovernanceDecision,
+    object: objVaultMount,
     metadata: {
-      apiName: "fieldTaxonomy",
-      displayName: "fieldTaxonomy",
-      pluralDisplayName: "fieldTaxonomy",
+      apiName: "applicableTaxonomy",
+      displayName: "applicableTaxonomy",
+      pluralDisplayName: "applicableTaxonomy",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "taxonomyId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkPaymentGateVaultMount = defineLink({
-  apiName: "paymentGateVaultMount",
+export const linkPaymentGateAuthorizesPhase = defineLink({
+  apiName: "paymentGateAuthorizesPhase",
   one: {
     object: objPaymentGate,
     metadata: {
-      apiName: "vaultMounts",
-      displayName: "vaultMounts",
-      pluralDisplayName: "vaultMounts",
+      apiName: "authorizingPayments",
+      displayName: "authorizingPayments",
+      pluralDisplayName: "authorizingPayments",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objVaultMount,
+    object: objVaultPhaseGate,
     metadata: {
-      apiName: "paymentGate",
-      displayName: "paymentGate",
-      pluralDisplayName: "paymentGate",
+      apiName: "authorizedPhaseGate",
+      displayName: "authorizedPhaseGate",
+      pluralDisplayName: "authorizedPhaseGate",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "paymentGateId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkVaultMountGovernanceDecision = defineLink({
-  apiName: "vaultMountGovernanceDecision",
-  one: {
-    object: objVaultMount,
-    metadata: {
-      apiName: "governanceDecisions",
-      displayName: "governanceDecisions",
-      pluralDisplayName: "governanceDecisions",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objGovernanceDecision,
-    metadata: {
-      apiName: "vaultMount",
-      displayName: "vaultMount",
-      pluralDisplayName: "vaultMount",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "mountId",
-});
-
-export const linkLedgerEntryGovernanceDecision = defineLink({
-  apiName: "ledgerEntryGovernanceDecision",
+export const linkLedgerEntryRecordsDecision = defineLink({
+  apiName: "ledgerEntryRecordsDecision",
   one: {
     object: objLedgerEntry,
     metadata: {
-      apiName: "governanceDecisions",
-      displayName: "governanceDecisions",
-      pluralDisplayName: "governanceDecisions",
+      apiName: "recordedDecisions",
+      displayName: "recordedDecisions",
+      pluralDisplayName: "recordedDecisions",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objGovernanceDecision,
     metadata: {
-      apiName: "ledgerEntry",
-      displayName: "ledgerEntry",
-      pluralDisplayName: "ledgerEntry",
+      apiName: "sourceLedgerEntry",
+      displayName: "sourceLedgerEntry",
+      pluralDisplayName: "sourceLedgerEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entryId",
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkGovernanceDecisionInfluencesPayment = defineLink({
+  apiName: "governanceDecisionInfluencesPayment",
+  one: {
+    object: objGovernanceDecision,
+    metadata: {
+      apiName: "influencedPayments",
+      displayName: "influencedPayments",
+      pluralDisplayName: "influencedPayments",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objPaymentGate,
+    metadata: {
+      apiName: "influencingDecision",
+      displayName: "influencingDecision",
+      pluralDisplayName: "influencingDecision",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "kagiVaultGovernanceToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "kagiVaultGovernanceGovernedRecords",
+      displayName: "kagiVaultGovernanceGovernedRecords",
+      pluralDisplayName: "kagiVaultGovernanceGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objVaultPhaseGate,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "kagiVaultGovernanceToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "kagiVaultGovernanceDomainItems",
+      displayName: "kagiVaultGovernanceDomainItems",
+      pluralDisplayName: "kagiVaultGovernanceDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objVaultPhaseGate,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionAdvancePhaseGate = defineCreateObjectAction({
   objectType: objVaultPhaseGate,
   apiName: "advance-phase-gate",
   displayName: "Advance Phase Gate",
-  description: "Advances the vault to the next rollout phase. Records a new ledger entry and updates the gate status. No unlock material is involved — this is a pure governance transition.",
+  description: "Advance a vault phase gate to the next rollout stage. Requires the governing payment gate to be APPROVED and the current gate status to be OPEN.",
   status: "active",
   parameterConfiguration: {
-    gateId: reqStr(),
+    entityId: reqStr(),
     phaseNumber: reqInt(),
     gateStatus: reqStr(),
-    decidedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionVerifyLedgerChain = defineCreateObjectAction({
-  objectType: objLedgerEntry,
-  apiName: "verify-ledger-chain",
-  displayName: "Verify Ledger Chain",
-  description: "Recomputes the hash chain from genesis to the specified entry and sets chainValid accordingly. Detects any tampering in the append-only ledger.",
-  status: "active",
-  parameterConfiguration: {
-    entryId: reqStr(),
-    previousHash: reqStr(),
-    entryHash: reqStr(),
-    recordedAt: reqTs(),
+    openedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -385,32 +467,13 @@ export const actionClassifyFieldShape = defineCreateObjectAction({
   objectType: objFieldTaxonomy,
   apiName: "classify-field-shape",
   displayName: "Classify Field Shape",
-  description: "Classifies an item field against the kagitaba taxonomy, determining what must be sealed before storage. Returns the seal requirement without ever receiving the field's plaintext va",
+  description: "Classify a kagitaba field shape into a taxonomy tier. Computes the validation digest and sets the egress-permitted flag per ADR-2608130100.",
   status: "active",
   parameterConfiguration: {
-    taxonomyId: reqStr(),
-    fieldName: reqStr(),
-    sealRequirement: reqStr(),
-    postQuantumReady: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionEvaluatePaymentGate = defineCreateObjectAction({
-  objectType: objPaymentGate,
-  apiName: "evaluate-payment-gate",
-  displayName: "Evaluate Payment Gate",
-  description: "Evaluates whether a request is authorized to proceed based on the current payment gate state. Updates lastEvaluatedAt and returns allow/deny.",
-  status: "active",
-  parameterConfiguration: {
-    paymentGateId: reqStr(),
-    gateType: reqStr(),
-    amountMicro: reqInt(),
-    currencyCode: reqStr(),
+    entityId: reqStr(),
+    fieldShape: reqStr(),
+    classificationTier: reqStr(),
+    statusLabel: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -423,13 +486,32 @@ export const actionDeployVaultMount = defineCreateObjectAction({
   objectType: objVaultMount,
   apiName: "deploy-vault-mount",
   displayName: "Deploy Vault Mount",
-  description: "Records a new deployment of the kagi worker, updating the guest artifact hash and dispatch namespace. Triggers a health check and sets isHealthy.",
+  description: "Deploy a vault mount at its designated path. Validates the guest digest, confirms the governing phase gate is OPEN, and records the deployment in the ledger.",
   status: "active",
   parameterConfiguration: {
-    mountId: reqStr(),
+    entityId: reqStr(),
     mountPath: reqStr(),
-    dispatchNamespace: reqStr(),
-    guestArtifactHash: reqStr(),
+    deployStatus: reqStr(),
+    guestDigest: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionEvaluatePaymentGate = defineCreateObjectAction({
+  objectType: objPaymentGate,
+  apiName: "evaluate-payment-gate",
+  displayName: "Evaluate Payment Gate",
+  description: "Evaluate whether a payment gate should be APPROVED, REJECTED, or left PENDING based on the requested amount and the associated phase gate requirements.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    gateTarget: reqStr(),
+    amountRequested: reqDbl(),
+    paymentStatus: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -442,13 +524,32 @@ export const actionRecordGovernanceDecision = defineCreateObjectAction({
   objectType: objGovernanceDecision,
   apiName: "record-governance-decision",
   displayName: "Record Governance Decision",
-  description: "Appends a new governance decision record computed by the WASM guest. Links the decision to the relevant phase gate, ledger entry, and field taxonomy inputs.",
+  description: "Record an access-governor decision produced by the Kotoba guest decision engine. Appends a corresponding entry to the tamper-evident ledger.",
   status: "active",
   parameterConfiguration: {
-    decisionId: reqStr(),
-    decisionKind: reqStr(),
-    inputFingerprint: reqStr(),
-    outputVerdict: reqStr(),
+    entityId: reqStr(),
+    decisionOutcome: reqStr(),
+    decisionRationale: reqStr(),
+    governorId: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionVerifyLedgerChain = defineCreateObjectAction({
+  objectType: objLedgerEntry,
+  apiName: "verify-ledger-chain",
+  displayName: "Verify Ledger Chain",
+  description: "Verify the integrity of the hash chain from genesis to the specified ledger entry. Sets the chainValid flag and flags any broken links.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    sequenceNumber: reqInt(),
+    previousHash: reqStr(),
+    currentHash: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

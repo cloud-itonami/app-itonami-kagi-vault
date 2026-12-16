@@ -1,7 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { LedgerEntry } from './LedgerEntry.js';
+import type { VaultMount } from './VaultMount.js';
+import type { PaymentGate } from './PaymentGate.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +20,42 @@ import type {
 
 export namespace VaultPhaseGate {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'closedAt'
     | 'createdAt'
-    | 'decidedAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
-    | 'gateId'
     | 'gateStatus'
     | 'governanceStatus'
-    | 'governorVersion'
+    | 'ontologyVerificationState'
+    | 'openedAt'
     | 'phaseNumber'
-    | 'requiresApproval'
+    | 'repositoryAnchorId'
+    | 'requiresPayment'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly ledgerEntries: LedgerEntry.ObjectSet;
+    readonly authorizedPhaseGate: $SingleLinkAccessor<PaymentGate>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly governedMounts: VaultMount.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ClosedAt'
+     */
+    readonly closedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -44,27 +65,21 @@ export namespace VaultPhaseGate {
     /**
      *   property status: active
      *
-     *   display name: 'DecidedAt'
-     */
-    readonly decidedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ExecutionMode'
+     *   display name: 'EntityId'
      */
-    readonly executionMode: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'GateId'
+     *   display name: 'ExecutionMode'
      */
-    readonly gateId: $PropType['string'];
+    readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,9 +95,15 @@ export namespace VaultPhaseGate {
     /**
      *   property status: active
      *
-     *   display name: 'GovernorVersion'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly governorVersion: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OpenedAt'
+     */
+    readonly openedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +113,15 @@ export namespace VaultPhaseGate {
     /**
      *   property status: active
      *
-     *   display name: 'RequiresApproval'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly requiresApproval: $PropType['boolean'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RequiresPayment'
+     */
+    readonly requiresPayment: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +155,16 @@ export interface VaultPhaseGate extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'VaultPhaseGate';
-  primaryKeyApiName: 'gateId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: VaultPhaseGate.ObjectSet;
     props: VaultPhaseGate.Props;
     linksType: VaultPhaseGate.Links;
     strictProps: VaultPhaseGate.StrictProps;
-    requiredProps: 'gateId';
+    requiredProps: 'entityId';
     apiName: 'VaultPhaseGate';
-    description: 'A staged rollout gate that determines whether a given phase of the vault is accessible. Phase gates are pure decisions computed by the WASM guest from kagi.phase facts; no unlock m';
+    description: 'A staged rollout gate that controls which phase of the vault lifecycle a given artifact may reach. Phase 0 is the public key-less surface; higher phases unlock governed operations.';
     displayName: 'Vault Phase Gate';
     icon: {
       type: 'blueprint';
@@ -146,18 +173,33 @@ export interface VaultPhaseGate extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      ledgerEntries: $ObjectMetadata.Link<LedgerEntry, true>;
+      authorizedPhaseGate: $ObjectMetadata.Link<PaymentGate, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      governedMounts: $ObjectMetadata.Link<VaultMount, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'gateId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ClosedAt'
+       */
+      closedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -167,27 +209,21 @@ export interface VaultPhaseGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DecidedAt'
-       */
-      decidedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ExecutionMode'
+       *   display name: 'EntityId'
        */
-      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'GateId'
+       *   display name: 'ExecutionMode'
        */
-      gateId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,9 +239,15 @@ export interface VaultPhaseGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GovernorVersion'
+       *   display name: 'OntologyVerificationState'
        */
-      governorVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OpenedAt'
+       */
+      openedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +257,15 @@ export interface VaultPhaseGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RequiresApproval'
+       *   display name: 'RepositoryAnchorId'
        */
-      requiresApproval: $PropertyDef<'boolean', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RequiresPayment'
+       */
+      requiresPayment: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +281,7 @@ export interface VaultPhaseGate extends $ObjectTypeDefinition {
     };
     rid: 'ri.VaultPhaseGate';
     status: 'ACTIVE';
-    titleProperty: 'gateId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +291,7 @@ export const VaultPhaseGate = {
   type: 'object',
   apiName: 'VaultPhaseGate',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'gateId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.VaultPhaseGate',

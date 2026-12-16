@@ -13,8 +13,10 @@ export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
   FieldTaxonomy,
+  RepositoryAnchor,
   GovernanceDecision,
   LedgerEntry,
+  SekaiShushuDomain,
   PaymentGate,
   VaultMount,
   VaultPhaseGate,
