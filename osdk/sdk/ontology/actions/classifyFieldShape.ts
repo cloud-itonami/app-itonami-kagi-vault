@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace classifyFieldShape {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    classificationTier: {
+      displayName: 'ClassificationTier';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -23,14 +35,20 @@ export namespace classifyFieldShape {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    fieldName: {
-      displayName: 'FieldName';
+    fieldShape: {
+      displayName: 'FieldShape';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -41,28 +59,22 @@ export namespace classifyFieldShape {
       nullable: false;
       type: 'string';
     };
-    postQuantumReady: {
-      displayName: 'PostQuantumReady';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    sealRequirement: {
-      displayName: 'SealRequirement';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    taxonomyId: {
-      displayName: 'TaxonomyId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    taxonomyVersion: {
-      displayName: 'TaxonomyVersion';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    statusLabel: {
+      displayName: 'StatusLabel';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     updatedAt: {
@@ -80,26 +92,30 @@ export namespace classifyFieldShape {
   };
 
   /**
-   * Classifies an item field against the kagitaba taxonomy, determining what must be sealed before storage. Returns the seal requirement without ever receiving the field's plaintext va
+   * Classify a kagitaba field shape into a taxonomy tier. Computes the validation digest and sets the egress-permitted flag per ADR-2608130100.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly classificationTier: ActionParam.PrimitiveType<'string'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly fieldName: ActionParam.PrimitiveType<'string'>;
+    readonly fieldShape: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly postQuantumReady: ActionParam.PrimitiveType<'boolean'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sealRequirement: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly taxonomyId: ActionParam.PrimitiveType<'string'>;
-
-    readonly taxonomyVersion?: ActionParam.PrimitiveType<'string'> | null;
+    readonly statusLabel: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +125,7 @@ export namespace classifyFieldShape {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Classifies an item field against the kagitaba taxonomy, determining what must be sealed before storage. Returns the seal requirement without ever receiving the field's plaintext va
+     * Classify a kagitaba field shape into a taxonomy tier. Computes the validation digest and sets the egress-permitted flag per ADR-2608130100.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: classifyFieldShape.Params,
@@ -124,28 +140,30 @@ export namespace classifyFieldShape {
 }
 
 /**
- * Classifies an item field against the kagitaba taxonomy, determining what must be sealed before storage. Returns the seal requirement without ever receiving the field's plaintext va
+ * Classify a kagitaba field shape into a taxonomy tier. Computes the validation digest and sets the egress-permitted flag per ADR-2608130100.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} classificationTier
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} fieldName
+ * @param {ActionParam.PrimitiveType<"string">} fieldShape
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} postQuantumReady
- * @param {ActionParam.PrimitiveType<"string">} sealRequirement
- * @param {ActionParam.PrimitiveType<"string">} taxonomyId
- * @param {ActionParam.PrimitiveType<"string">} [taxonomyVersion]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} statusLabel
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface classifyFieldShape extends ActionDefinition<classifyFieldShape.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'classifyFieldShape';
-    description: "Classifies an item field against the kagitaba taxonomy, determining what must be sealed before storage. Returns the seal requirement without ever receiving the field's plaintext va";
+    description: 'Classify a kagitaba field shape into a taxonomy tier. Computes the validation digest and sets the egress-permitted flag per ADR-2608130100.';
     displayName: 'Classify Field Shape';
     modifiedEntities: {
       FieldTaxonomy: {

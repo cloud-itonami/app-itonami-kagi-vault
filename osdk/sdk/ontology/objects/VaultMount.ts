@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PaymentGate } from './PaymentGate.js';
-import type { GovernanceDecision } from './GovernanceDecision.js';
+import type { VaultPhaseGate } from './VaultPhaseGate.js';
+import type { FieldTaxonomy } from './FieldTaxonomy.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,26 +18,33 @@ import type {
 
 export namespace VaultMount {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'deployedAt'
-    | 'dispatchNamespace'
+    | 'deployStatus'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'guestArtifactHash'
-    | 'isHealthy'
-    | 'mountId'
+    | 'guestDigest'
     | 'mountPath'
-    | 'paymentGateId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governanceDecisions: GovernanceDecision.ObjectSet;
-    readonly paymentGate: $SingleLinkAccessor<PaymentGate>;
+    readonly applicableTaxonomy: $SingleLinkAccessor<FieldTaxonomy>;
+    readonly governingPhaseGate: $SingleLinkAccessor<VaultPhaseGate>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -53,15 +60,21 @@ export namespace VaultMount {
     /**
      *   property status: active
      *
-     *   display name: 'DispatchNamespace'
+     *   display name: 'DeployStatus'
      */
-    readonly dispatchNamespace: $PropType['string'] | undefined;
+    readonly deployStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -77,21 +90,9 @@ export namespace VaultMount {
     /**
      *   property status: active
      *
-     *   display name: 'GuestArtifactHash'
+     *   display name: 'GuestDigest'
      */
-    readonly guestArtifactHash: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'IsHealthy'
-     */
-    readonly isHealthy: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'MountId'
-     */
-    readonly mountId: $PropType['string'];
+    readonly guestDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -101,9 +102,15 @@ export namespace VaultMount {
     /**
      *   property status: active
      *
-     *   display name: 'PaymentGateId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly paymentGateId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,16 +144,16 @@ export interface VaultMount extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'VaultMount';
-  primaryKeyApiName: 'mountId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: VaultMount.ObjectSet;
     props: VaultMount.Props;
     linksType: VaultMount.Links;
     strictProps: VaultMount.StrictProps;
-    requiredProps: 'mountId';
+    requiredProps: 'entityId';
     apiName: 'VaultMount';
-    description: "A deployment mount record representing the HTTP envelope that exposes the vault's key-less surface at app.itonami.cloud/kagi. Tracks deployment state and dispatch routing.";
+    description: 'A deployment record for mounting the kagi surface at a given endpoint. Each mount binds a phase gate, a field taxonomy scope, and a ledger checkpoint.';
     displayName: 'Vault Mount';
     icon: {
       type: 'blueprint';
@@ -155,19 +162,25 @@ export interface VaultMount extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governanceDecisions: $ObjectMetadata.Link<GovernanceDecision, true>;
-      paymentGate: $ObjectMetadata.Link<PaymentGate, false>;
+      applicableTaxonomy: $ObjectMetadata.Link<FieldTaxonomy, false>;
+      governingPhaseGate: $ObjectMetadata.Link<VaultPhaseGate, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'mountId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,15 +196,21 @@ export interface VaultMount extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DispatchNamespace'
+       *   display name: 'DeployStatus'
        */
-      dispatchNamespace: $PropertyDef<'string', 'nullable', 'single'>;
+      deployStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,21 +226,9 @@ export interface VaultMount extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GuestArtifactHash'
+       *   display name: 'GuestDigest'
        */
-      guestArtifactHash: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'IsHealthy'
-       */
-      isHealthy: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'MountId'
-       */
-      mountId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      guestDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,9 +238,15 @@ export interface VaultMount extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PaymentGateId'
+       *   display name: 'OntologyVerificationState'
        */
-      paymentGateId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,7 +262,7 @@ export interface VaultMount extends $ObjectTypeDefinition {
     };
     rid: 'ri.VaultMount';
     status: 'ACTIVE';
-    titleProperty: 'mountId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +272,7 @@ export const VaultMount = {
   type: 'object',
   apiName: 'VaultMount',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'mountId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.VaultMount',

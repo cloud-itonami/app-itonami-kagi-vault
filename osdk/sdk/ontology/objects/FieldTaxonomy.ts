@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { GovernanceDecision } from './GovernanceDecision.js';
+import type { VaultMount } from './VaultMount.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +17,37 @@ import type {
 
 export namespace FieldTaxonomy {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'classificationTier'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
-    | 'fieldName'
+    | 'fieldShape'
     | 'governanceStatus'
-    | 'postQuantumReady'
-    | 'sealRequirement'
-    | 'taxonomyId'
-    | 'taxonomyVersion'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'statusLabel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governanceDecisions: GovernanceDecision.ObjectSet;
+    readonly classifiedMounts: VaultMount.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ClassificationTier'
+     */
+    readonly classificationTier: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -49,15 +63,21 @@ export namespace FieldTaxonomy {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'FieldName'
+     *   display name: 'FieldShape'
      */
-    readonly fieldName: $PropType['string'] | undefined;
+    readonly fieldShape: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,27 +87,21 @@ export namespace FieldTaxonomy {
     /**
      *   property status: active
      *
-     *   display name: 'PostQuantumReady'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly postQuantumReady: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SealRequirement'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sealRequirement: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TaxonomyId'
+     *   display name: 'StatusLabel'
      */
-    readonly taxonomyId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'TaxonomyVersion'
-     */
-    readonly taxonomyVersion: $PropType['string'] | undefined;
+    readonly statusLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,16 +135,16 @@ export interface FieldTaxonomy extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'FieldTaxonomy';
-  primaryKeyApiName: 'taxonomyId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: FieldTaxonomy.ObjectSet;
     props: FieldTaxonomy.Props;
     linksType: FieldTaxonomy.Links;
     strictProps: FieldTaxonomy.StrictProps;
-    requiredProps: 'taxonomyId';
+    requiredProps: 'entityId';
     apiName: 'FieldTaxonomy';
-    description: 'A classification record from kagitaba.field that defines what fields must be sealed before storage. The taxonomy is public — it describes shape, not content.';
+    description: "A classification record for a kagitaba field shape — the structural metadata that describes how a secret item's fields are shaped without ever exposing their values.";
     displayName: 'Field Taxonomy';
     icon: {
       type: 'blueprint';
@@ -139,18 +153,30 @@ export interface FieldTaxonomy extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governanceDecisions: $ObjectMetadata.Link<GovernanceDecision, true>;
+      classifiedMounts: $ObjectMetadata.Link<VaultMount, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'taxonomyId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ClassificationTier'
+       */
+      classificationTier: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -166,15 +192,21 @@ export interface FieldTaxonomy extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'FieldName'
+       *   display name: 'FieldShape'
        */
-      fieldName: $PropertyDef<'string', 'nullable', 'single'>;
+      fieldShape: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,27 +216,21 @@ export interface FieldTaxonomy extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PostQuantumReady'
+       *   display name: 'OntologyVerificationState'
        */
-      postQuantumReady: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SealRequirement'
+       *   display name: 'RepositoryAnchorId'
        */
-      sealRequirement: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TaxonomyId'
+       *   display name: 'StatusLabel'
        */
-      taxonomyId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TaxonomyVersion'
-       */
-      taxonomyVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      statusLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +246,7 @@ export interface FieldTaxonomy extends $ObjectTypeDefinition {
     };
     rid: 'ri.FieldTaxonomy';
     status: 'ACTIVE';
-    titleProperty: 'taxonomyId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +256,7 @@ export const FieldTaxonomy = {
   type: 'object',
   apiName: 'FieldTaxonomy',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'taxonomyId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.FieldTaxonomy',

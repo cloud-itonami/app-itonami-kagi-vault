@@ -2,7 +2,7 @@
   "actionTypes": {
     "advance-phase-gate": {
       "apiName": "advance-phase-gate",
-      "description": "Advances the vault to the next rollout phase. Records a new ledger entry and updates the gate status. No unlock material is involved — this is a pure governance transition.",
+      "description": "Advance a vault phase gate to the next rollout stage. Requires the governing payment gate to be APPROVED and the current gate status to be OPEN.",
       "displayName": "Advance Phase Gate",
       "operations": [
         {
@@ -11,6 +11,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "closedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ClosedAt",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -20,21 +38,21 @@
           "required": true,
           "typeClasses": []
         },
-        "decidedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "DecidedAt",
-          "required": true,
-          "typeClasses": []
-        },
         "egressPermitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -64,15 +82,6 @@
               }
             }
           }
-        },
-        "gateId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GateId",
-          "required": true,
-          "typeClasses": []
         },
         "gateStatus": {
           "dataType": {
@@ -118,13 +127,22 @@
             }
           }
         },
-        "governorVersion": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "GovernorVersion",
+          "displayName": "OntologyVerificationState",
           "required": false,
+          "typeClasses": []
+        },
+        "openedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "OpenedAt",
+          "required": true,
           "typeClasses": []
         },
         "phaseNumber": {
@@ -136,12 +154,21 @@
           "required": true,
           "typeClasses": []
         },
-        "requiresApproval": {
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "requiresPayment": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "RequiresApproval",
+          "displayName": "RequiresPayment",
           "required": false,
           "typeClasses": []
         },
@@ -169,7 +196,7 @@
     },
     "classify-field-shape": {
       "apiName": "classify-field-shape",
-      "description": "Classifies an item field against the kagitaba taxonomy, determining what must be sealed before storage. Returns the seal requirement without ever receiving the field's plaintext va",
+      "description": "Classify a kagitaba field shape into a taxonomy tier. Computes the validation digest and sets the egress-permitted flag per ADR-2608130100.",
       "displayName": "Classify Field Shape",
       "operations": [
         {
@@ -178,6 +205,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "classificationTier": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ClassificationTier",
+          "required": true,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -193,6 +238,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -223,12 +277,12 @@
             }
           }
         },
-        "fieldName": {
+        "fieldShape": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "FieldName",
+          "displayName": "FieldShape",
           "required": true,
           "typeClasses": []
         },
@@ -267,40 +321,31 @@
             }
           }
         },
-        "postQuantumReady": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "PostQuantumReady",
-          "required": true,
-          "typeClasses": []
-        },
-        "sealRequirement": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SealRequirement",
-          "required": true,
-          "typeClasses": []
-        },
-        "taxonomyId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "TaxonomyId",
-          "required": true,
-          "typeClasses": []
-        },
-        "taxonomyVersion": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "TaxonomyVersion",
+          "displayName": "OntologyVerificationState",
           "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "statusLabel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "StatusLabel",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -327,7 +372,7 @@
     },
     "deploy-vault-mount": {
       "apiName": "deploy-vault-mount",
-      "description": "Records a new deployment of the kagi worker, updating the guest artifact hash and dispatch namespace. Triggers a health check and sets isHealthy.",
+      "description": "Deploy a vault mount at its designated path. Validates the guest digest, confirms the governing phase gate is OPEN, and records the deployment in the ledger.",
       "displayName": "Deploy Vault Mount",
       "operations": [
         {
@@ -336,12 +381,30 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "deployStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DeployStatus",
           "required": true,
           "typeClasses": []
         },
@@ -354,21 +417,21 @@
           "required": false,
           "typeClasses": []
         },
-        "dispatchNamespace": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DispatchNamespace",
-          "required": true,
-          "typeClasses": []
-        },
         "egressPermitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -434,30 +497,12 @@
             }
           }
         },
-        "guestArtifactHash": {
+        "guestDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "GuestArtifactHash",
-          "required": true,
-          "typeClasses": []
-        },
-        "isHealthy": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsHealthy",
-          "required": false,
-          "typeClasses": []
-        },
-        "mountId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "MountId",
+          "displayName": "GuestDigest",
           "required": true,
           "typeClasses": []
         },
@@ -470,12 +515,21 @@
           "required": true,
           "typeClasses": []
         },
-        "paymentGateId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PaymentGateId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -503,7 +557,7 @@
     },
     "evaluate-payment-gate": {
       "apiName": "evaluate-payment-gate",
-      "description": "Evaluates whether a request is authorized to proceed based on the current payment gate state. Updates lastEvaluatedAt and returns allow/deny.",
+      "description": "Evaluate whether a payment gate should be APPROVED, REJECTED, or left PENDING based on the requested amount and the associated phase gate requirements.",
       "displayName": "Evaluate Payment Gate",
       "operations": [
         {
@@ -512,13 +566,22 @@
         }
       ],
       "parameters": {
-        "amountMicro": {
+        "amountRequested": {
           "dataType": {
-            "type": "integer"
+            "type": "double"
           },
           "description": "",
-          "displayName": "AmountMicro",
+          "displayName": "AmountRequested",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -530,15 +593,6 @@
           "required": true,
           "typeClasses": []
         },
-        "currencyCode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CurrencyCode",
-          "required": true,
-          "typeClasses": []
-        },
         "egressPermitted": {
           "dataType": {
             "type": "boolean"
@@ -546,6 +600,24 @@
           "description": "",
           "displayName": "EgressPermitted",
           "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "evaluatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "EvaluatedAt",
+          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -575,12 +647,12 @@
             }
           }
         },
-        "gateType": {
+        "gateTarget": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "GateType",
+          "displayName": "GateTarget",
           "required": true,
           "typeClasses": []
         },
@@ -619,31 +691,40 @@
             }
           }
         },
-        "isActive": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsActive",
-          "required": false,
-          "typeClasses": []
-        },
-        "lastEvaluatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastEvaluatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "paymentGateId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PaymentGateId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "paymentStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PaymentStatus",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "settlementConfirmed": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "SettlementConfirmed",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -670,7 +751,7 @@
     },
     "record-governance-decision": {
       "apiName": "record-governance-decision",
-      "description": "Appends a new governance decision record computed by the WASM guest. Links the decision to the relevant phase gate, ledger entry, and field taxonomy inputs.",
+      "description": "Record an access-governor decision produced by the Kotoba guest decision engine. Appends a corresponding entry to the tamper-evident ledger.",
       "displayName": "Record Governance Decision",
       "operations": [
         {
@@ -679,12 +760,12 @@
         }
       ],
       "parameters": {
-        "computedAt": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ComputedAt",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -697,21 +778,30 @@
           "required": true,
           "typeClasses": []
         },
-        "decisionId": {
+        "decidedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "DecidedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "decisionOutcome": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DecisionId",
+          "displayName": "DecisionOutcome",
           "required": true,
           "typeClasses": []
         },
-        "decisionKind": {
+        "decisionRationale": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DecisionKind",
+          "displayName": "DecisionRationale",
           "required": true,
           "typeClasses": []
         },
@@ -724,13 +814,13 @@
           "required": true,
           "typeClasses": []
         },
-        "entryId": {
+        "entityId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "EntryId",
-          "required": false,
+          "displayName": "EntityId",
+          "required": true,
           "typeClasses": []
         },
         "executionMode": {
@@ -795,48 +885,30 @@
             }
           }
         },
-        "inputFingerprint": {
+        "governorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "InputFingerprint",
+          "displayName": "GovernorId",
           "required": true,
           "typeClasses": []
         },
-        "isDeterministic": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsDeterministic",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "mountId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MountId",
-          "required": false,
-          "typeClasses": []
-        },
-        "outputVerdict": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "OutputVerdict",
-          "required": true,
-          "typeClasses": []
-        },
-        "taxonomyId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "TaxonomyId",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -864,7 +936,7 @@
     },
     "verify-ledger-chain": {
       "apiName": "verify-ledger-chain",
-      "description": "Recomputes the hash chain from genesis to the specified entry and sets chainValid accordingly. Detects any tampering in the append-only ledger.",
+      "description": "Verify the integrity of the hash chain from genesis to the specified ledger entry. Sets the chainValid flag and flags any broken links.",
       "displayName": "Verify Ledger Chain",
       "operations": [
         {
@@ -873,12 +945,12 @@
         }
       ],
       "parameters": {
-        "actionKind": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ActionKind",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -900,6 +972,15 @@
           "required": true,
           "typeClasses": []
         },
+        "currentHash": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CurrentHash",
+          "required": true,
+          "typeClasses": []
+        },
         "egressPermitted": {
           "dataType": {
             "type": "boolean"
@@ -909,22 +990,22 @@
           "required": true,
           "typeClasses": []
         },
-        "entryHash": {
+        "entityId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "EntryHash",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
-        "entryId": {
+        "eventType": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "EntryId",
-          "required": true,
+          "displayName": "EventType",
+          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -953,15 +1034,6 @@
               }
             }
           }
-        },
-        "gateId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GateId",
-          "required": false,
-          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -998,6 +1070,15 @@
             }
           }
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "previousHash": {
           "dataType": {
             "type": "string"
@@ -1013,6 +1094,24 @@
           },
           "description": "",
           "displayName": "RecordedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sequenceNumber": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "SequenceNumber",
           "required": true,
           "typeClasses": []
         },
@@ -1041,117 +1140,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-kagi-vault under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "FieldTaxonomy": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1160,11 +1251,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "governanceDecisions",
+          "apiName": "classifiedMounts",
           "cardinality": "MANY",
-          "displayName": "governanceDecisions",
-          "linkTypeRid": "ri.FieldTaxonomy.field-taxonomy-governance-decision.GovernanceDecision",
-          "objectTypeApiName": "GovernanceDecision",
+          "displayName": "classifiedMounts",
+          "linkTypeRid": "ri.FieldTaxonomy.field-taxonomy-classifies-mount.VaultMount",
+          "objectTypeApiName": "VaultMount",
           "status": "ACTIVE"
         }
       ],
@@ -1172,7 +1263,7 @@
         "aliases": [],
         "apiName": "FieldTaxonomy",
         "datasources": [],
-        "description": "A classification record from kagitaba.field that defines what fields must be sealed before storage. The taxonomy is public — it describes shape, not content.",
+        "description": "A classification record for a kagitaba field shape — the structural metadata that describes how a secret item's fields are shaped without ever exposing their values.",
         "displayName": "Field Taxonomy",
         "icon": {
           "color": "#2D72D2",
@@ -1180,8 +1271,32 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "taxonomyId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FieldTaxonomy.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "classificationTier": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ClassificationTier",
+            "rid": "ri.FieldTaxonomy.classificationTier",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1206,6 +1321,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.FieldTaxonomy.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1218,12 +1345,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "fieldName": {
+          "fieldShape": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "FieldName",
-            "rid": "ri.FieldTaxonomy.fieldName",
+            "displayName": "FieldShape",
+            "rid": "ri.FieldTaxonomy.fieldShape",
             "status": {
               "type": "active"
             },
@@ -1242,48 +1369,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "postQuantumReady": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "PostQuantumReady",
-            "rid": "ri.FieldTaxonomy.postQuantumReady",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FieldTaxonomy.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sealRequirement": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SealRequirement",
-            "rid": "ri.FieldTaxonomy.sealRequirement",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FieldTaxonomy.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "taxonomyId": {
+          "statusLabel": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TaxonomyId",
-            "rid": "ri.FieldTaxonomy.taxonomyId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "taxonomyVersion": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "TaxonomyVersion",
-            "rid": "ri.FieldTaxonomy.taxonomyVersion",
+            "displayName": "StatusLabel",
+            "rid": "ri.FieldTaxonomy.statusLabel",
             "status": {
               "type": "active"
             },
@@ -1317,14 +1432,14 @@
         },
         "rid": "ri.FieldTaxonomy",
         "status": "ACTIVE",
-        "titleProperty": "taxonomyId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "GovernanceDecision": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1333,30 +1448,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "fieldTaxonomy",
+          "apiName": "sourceLedgerEntry",
           "cardinality": "ONE",
-          "displayName": "fieldTaxonomy",
-          "foreignKeyPropertyApiName": "taxonomyId",
-          "linkTypeRid": "ri.FieldTaxonomy.field-taxonomy-governance-decision.GovernanceDecision",
-          "objectTypeApiName": "FieldTaxonomy",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "vaultMount",
-          "cardinality": "ONE",
-          "displayName": "vaultMount",
-          "foreignKeyPropertyApiName": "mountId",
-          "linkTypeRid": "ri.VaultMount.vault-mount-governance-decision.GovernanceDecision",
-          "objectTypeApiName": "VaultMount",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "ledgerEntry",
-          "cardinality": "ONE",
-          "displayName": "ledgerEntry",
-          "foreignKeyPropertyApiName": "entryId",
-          "linkTypeRid": "ri.LedgerEntry.ledger-entry-governance-decision.GovernanceDecision",
+          "displayName": "sourceLedgerEntry",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.LedgerEntry.ledger-entry-records-decision.GovernanceDecision",
           "objectTypeApiName": "LedgerEntry",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "influencedPayments",
+          "cardinality": "MANY",
+          "displayName": "influencedPayments",
+          "linkTypeRid": "ri.GovernanceDecision.governance-decision-influences-payment.PaymentGate",
+          "objectTypeApiName": "PaymentGate",
           "status": "ACTIVE"
         }
       ],
@@ -1364,7 +1469,7 @@
         "aliases": [],
         "apiName": "GovernanceDecision",
         "datasources": [],
-        "description": "A pure decision record computed by the WASM guest from kagi.phase, kagi.ledger, and kagitaba.field facts. Decisions are deterministic and reproducible — the same inputs always yiel",
+        "description": "An access-governor decision record — the authoritative ruling on whether a requested operation is permitted, denied, or deferred, produced by the Kotoba guest decision engine.",
         "displayName": "Governance Decision",
         "icon": {
           "color": "#2D72D2",
@@ -1372,14 +1477,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "decisionId",
+        "primaryKey": "entityId",
         "properties": {
-          "computedAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "ComputedAt",
-            "rid": "ri.GovernanceDecision.computedAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.GovernanceDecision.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1398,24 +1503,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "decisionId": {
+          "decidedAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "DecisionId",
-            "rid": "ri.GovernanceDecision.decisionId",
+            "displayName": "DecidedAt",
+            "rid": "ri.GovernanceDecision.decidedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "decisionKind": {
+          "decisionOutcome": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DecisionKind",
-            "rid": "ri.GovernanceDecision.decisionKind",
+            "displayName": "DecisionOutcome",
+            "rid": "ri.GovernanceDecision.decisionOutcome",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "decisionRationale": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DecisionRationale",
+            "rid": "ri.GovernanceDecision.decisionRationale",
             "status": {
               "type": "active"
             },
@@ -1434,12 +1551,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "entryId": {
+          "entityId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "EntryId",
-            "rid": "ri.GovernanceDecision.entryId",
+            "displayName": "EntityId",
+            "rid": "ri.GovernanceDecision.entityId",
             "status": {
               "type": "active"
             },
@@ -1470,60 +1587,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "inputFingerprint": {
+          "governorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "InputFingerprint",
-            "rid": "ri.GovernanceDecision.inputFingerprint",
+            "displayName": "GovernorId",
+            "rid": "ri.GovernanceDecision.governorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isDeterministic": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsDeterministic",
-            "rid": "ri.GovernanceDecision.isDeterministic",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.GovernanceDecision.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "mountId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MountId",
-            "rid": "ri.GovernanceDecision.mountId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "outputVerdict": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "OutputVerdict",
-            "rid": "ri.GovernanceDecision.outputVerdict",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "taxonomyId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "TaxonomyId",
-            "rid": "ri.GovernanceDecision.taxonomyId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.GovernanceDecision.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1557,14 +1650,14 @@
         },
         "rid": "ri.GovernanceDecision",
         "status": "ACTIVE",
-        "titleProperty": "decisionId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "LedgerEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1573,19 +1666,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "phaseGate",
-          "cardinality": "ONE",
-          "displayName": "phaseGate",
-          "foreignKeyPropertyApiName": "gateId",
-          "linkTypeRid": "ri.VaultPhaseGate.phase-gate-ledger-entry.LedgerEntry",
-          "objectTypeApiName": "VaultPhaseGate",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "governanceDecisions",
+          "apiName": "recordedDecisions",
           "cardinality": "MANY",
-          "displayName": "governanceDecisions",
-          "linkTypeRid": "ri.LedgerEntry.ledger-entry-governance-decision.GovernanceDecision",
+          "displayName": "recordedDecisions",
+          "linkTypeRid": "ri.LedgerEntry.ledger-entry-records-decision.GovernanceDecision",
           "objectTypeApiName": "GovernanceDecision",
           "status": "ACTIVE"
         }
@@ -1594,22 +1678,22 @@
         "aliases": [],
         "apiName": "LedgerEntry",
         "datasources": [],
-        "description": "An append-only entry in the vault's hash-chain audit ledger. Each entry references the prior entry's hash, forming a tamper-evident chain. Entries record governance decisions, not",
-        "displayName": "Tamper-Evident Ledger Entry",
+        "description": "An append-only, tamper-evident ledger entry recording a governance event. Each entry chains to its predecessor via a hash, forming an immutable audit trail.",
+        "displayName": "Ledger Entry",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "entryId",
+        "primaryKey": "entityId",
         "properties": {
-          "actionKind": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ActionKind",
-            "rid": "ri.LedgerEntry.actionKind",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.LedgerEntry.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1640,6 +1724,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "currentHash": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CurrentHash",
+            "rid": "ri.LedgerEntry.currentHash",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "egressPermitted": {
             "dataType": {
               "type": "boolean"
@@ -1652,24 +1748,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "entryHash": {
+          "entityId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "EntryHash",
-            "rid": "ri.LedgerEntry.entryHash",
+            "displayName": "EntityId",
+            "rid": "ri.LedgerEntry.entityId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "entryId": {
+          "eventType": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "EntryId",
-            "rid": "ri.LedgerEntry.entryId",
+            "displayName": "EventType",
+            "rid": "ri.LedgerEntry.eventType",
             "status": {
               "type": "active"
             },
@@ -1688,24 +1784,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "gateId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "GateId",
-            "rid": "ri.LedgerEntry.gateId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
             },
             "displayName": "GovernanceStatus",
             "rid": "ri.LedgerEntry.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.LedgerEntry.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1730,6 +1826,30 @@
             },
             "displayName": "RecordedAt",
             "rid": "ri.LedgerEntry.recordedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.LedgerEntry.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sequenceNumber": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "SequenceNumber",
+            "rid": "ri.LedgerEntry.sequenceNumber",
             "status": {
               "type": "active"
             },
@@ -1763,14 +1883,14 @@
         },
         "rid": "ri.LedgerEntry",
         "status": "ACTIVE",
-        "titleProperty": "entryId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "PaymentGate": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1779,11 +1899,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "vaultMounts",
+          "apiName": "authorizingPayments",
           "cardinality": "MANY",
-          "displayName": "vaultMounts",
-          "linkTypeRid": "ri.PaymentGate.payment-gate-vault-mount.VaultMount",
-          "objectTypeApiName": "VaultMount",
+          "displayName": "authorizingPayments",
+          "linkTypeRid": "ri.PaymentGate.payment-gate-authorizes-phase.VaultPhaseGate",
+          "objectTypeApiName": "VaultPhaseGate",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "influencingDecision",
+          "cardinality": "ONE",
+          "displayName": "influencingDecision",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.GovernanceDecision.governance-decision-influences-payment.PaymentGate",
+          "objectTypeApiName": "GovernanceDecision",
           "status": "ACTIVE"
         }
       ],
@@ -1791,7 +1920,7 @@
         "aliases": [],
         "apiName": "PaymentGate",
         "datasources": [],
-        "description": "A payment gate record that controls access to the kagi surface via subscription or one-time payment. The gate is evaluated before any governance decision is returned.",
+        "description": "A payment evaluation record that determines whether a phase gate advance or vault mount deployment is financially authorized.",
         "displayName": "Payment Gate",
         "icon": {
           "color": "#2D72D2",
@@ -1799,14 +1928,26 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "paymentGateId",
+        "primaryKey": "entityId",
         "properties": {
-          "amountMicro": {
+          "amountRequested": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
-            "displayName": "AmountMicro",
-            "rid": "ri.PaymentGate.amountMicro",
+            "displayName": "AmountRequested",
+            "rid": "ri.PaymentGate.amountRequested",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PaymentGate.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1825,24 +1966,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "currencyCode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "CurrencyCode",
-            "rid": "ri.PaymentGate.currencyCode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "egressPermitted": {
             "dataType": {
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
             "rid": "ri.PaymentGate.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.PaymentGate.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "evaluatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "EvaluatedAt",
+            "rid": "ri.PaymentGate.evaluatedAt",
             "status": {
               "type": "active"
             },
@@ -1861,12 +2014,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "gateType": {
+          "gateTarget": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "GateType",
-            "rid": "ri.PaymentGate.gateType",
+            "displayName": "GateTarget",
+            "rid": "ri.PaymentGate.gateTarget",
             "status": {
               "type": "active"
             },
@@ -1885,36 +2038,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsActive",
-            "rid": "ri.PaymentGate.isActive",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastEvaluatedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastEvaluatedAt",
-            "rid": "ri.PaymentGate.lastEvaluatedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "paymentGateId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PaymentGateId",
-            "rid": "ri.PaymentGate.paymentGateId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PaymentGate.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "paymentStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PaymentStatus",
+            "rid": "ri.PaymentGate.paymentStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PaymentGate.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "settlementConfirmed": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "SettlementConfirmed",
+            "rid": "ri.PaymentGate.settlementConfirmed",
             "status": {
               "type": "active"
             },
@@ -1948,14 +2113,14 @@
         },
         "rid": "ri.PaymentGate",
         "status": "ACTIVE",
-        "titleProperty": "paymentGateId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "VaultMount": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1964,20 +2129,21 @@
       },
       "linkTypes": [
         {
-          "apiName": "paymentGate",
+          "apiName": "governingPhaseGate",
           "cardinality": "ONE",
-          "displayName": "paymentGate",
-          "foreignKeyPropertyApiName": "paymentGateId",
-          "linkTypeRid": "ri.PaymentGate.payment-gate-vault-mount.VaultMount",
-          "objectTypeApiName": "PaymentGate",
+          "displayName": "governingPhaseGate",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.VaultPhaseGate.phase-gate-governs-mount.VaultMount",
+          "objectTypeApiName": "VaultPhaseGate",
           "status": "ACTIVE"
         },
         {
-          "apiName": "governanceDecisions",
-          "cardinality": "MANY",
-          "displayName": "governanceDecisions",
-          "linkTypeRid": "ri.VaultMount.vault-mount-governance-decision.GovernanceDecision",
-          "objectTypeApiName": "GovernanceDecision",
+          "apiName": "applicableTaxonomy",
+          "cardinality": "ONE",
+          "displayName": "applicableTaxonomy",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.FieldTaxonomy.field-taxonomy-classifies-mount.VaultMount",
+          "objectTypeApiName": "FieldTaxonomy",
           "status": "ACTIVE"
         }
       ],
@@ -1985,7 +2151,7 @@
         "aliases": [],
         "apiName": "VaultMount",
         "datasources": [],
-        "description": "A deployment mount record representing the HTTP envelope that exposes the vault's key-less surface at app.itonami.cloud/kagi. Tracks deployment state and dispatch routing.",
+        "description": "A deployment record for mounting the kagi surface at a given endpoint. Each mount binds a phase gate, a field taxonomy scope, and a ledger checkpoint.",
         "displayName": "Vault Mount",
         "icon": {
           "color": "#2D72D2",
@@ -1993,14 +2159,38 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "mountId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.VaultMount.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.VaultMount.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "deployStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DeployStatus",
+            "rid": "ri.VaultMount.deployStatus",
             "status": {
               "type": "active"
             },
@@ -2019,24 +2209,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "dispatchNamespace": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DispatchNamespace",
-            "rid": "ri.VaultMount.dispatchNamespace",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "egressPermitted": {
             "dataType": {
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
             "rid": "ri.VaultMount.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.VaultMount.entityId",
             "status": {
               "type": "active"
             },
@@ -2067,36 +2257,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "guestArtifactHash": {
+          "guestDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "GuestArtifactHash",
-            "rid": "ri.VaultMount.guestArtifactHash",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isHealthy": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsHealthy",
-            "rid": "ri.VaultMount.isHealthy",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "mountId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "MountId",
-            "rid": "ri.VaultMount.mountId",
+            "displayName": "GuestDigest",
+            "rid": "ri.VaultMount.guestDigest",
             "status": {
               "type": "active"
             },
@@ -2115,12 +2281,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "paymentGateId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PaymentGateId",
-            "rid": "ri.VaultMount.paymentGateId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.VaultMount.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.VaultMount.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2154,14 +2332,14 @@
         },
         "rid": "ri.VaultMount",
         "status": "ACTIVE",
-        "titleProperty": "mountId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "VaultPhaseGate": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2170,11 +2348,38 @@
       },
       "linkTypes": [
         {
-          "apiName": "ledgerEntries",
+          "apiName": "governedMounts",
           "cardinality": "MANY",
-          "displayName": "ledgerEntries",
-          "linkTypeRid": "ri.VaultPhaseGate.phase-gate-ledger-entry.LedgerEntry",
-          "objectTypeApiName": "LedgerEntry",
+          "displayName": "governedMounts",
+          "linkTypeRid": "ri.VaultPhaseGate.phase-gate-governs-mount.VaultMount",
+          "objectTypeApiName": "VaultMount",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "authorizedPhaseGate",
+          "cardinality": "ONE",
+          "displayName": "authorizedPhaseGate",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.PaymentGate.payment-gate-authorizes-phase.VaultPhaseGate",
+          "objectTypeApiName": "PaymentGate",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kagi-vault-governance-to-repository-anchor.VaultPhaseGate",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kagi-vault-governance-to-canonical-parent.VaultPhaseGate",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -2182,7 +2387,7 @@
         "aliases": [],
         "apiName": "VaultPhaseGate",
         "datasources": [],
-        "description": "A staged rollout gate that determines whether a given phase of the vault is accessible. Phase gates are pure decisions computed by the WASM guest from kagi.phase facts; no unlock m",
+        "description": "A staged rollout gate that controls which phase of the vault lifecycle a given artifact may reach. Phase 0 is the public key-less surface; higher phases unlock governed operations.",
         "displayName": "Vault Phase Gate",
         "icon": {
           "color": "#2D72D2",
@@ -2190,26 +2395,38 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "gateId",
+        "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.VaultPhaseGate.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.VaultPhaseGate.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "decidedAt": {
+          "closedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "DecidedAt",
-            "rid": "ri.VaultPhaseGate.decidedAt",
+            "displayName": "ClosedAt",
+            "rid": "ri.VaultPhaseGate.closedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.VaultPhaseGate.createdAt",
             "status": {
               "type": "active"
             },
@@ -2228,24 +2445,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "executionMode": {
+          "entityId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ExecutionMode",
-            "rid": "ri.VaultPhaseGate.executionMode",
+            "displayName": "EntityId",
+            "rid": "ri.VaultPhaseGate.entityId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "gateId": {
+          "executionMode": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "GateId",
-            "rid": "ri.VaultPhaseGate.gateId",
+            "displayName": "ExecutionMode",
+            "rid": "ri.VaultPhaseGate.executionMode",
             "status": {
               "type": "active"
             },
@@ -2276,12 +2493,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "governorVersion": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "GovernorVersion",
-            "rid": "ri.VaultPhaseGate.governorVersion",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.VaultPhaseGate.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "openedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "OpenedAt",
+            "rid": "ri.VaultPhaseGate.openedAt",
             "status": {
               "type": "active"
             },
@@ -2300,12 +2529,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "requiresApproval": {
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.VaultPhaseGate.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "requiresPayment": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "RequiresApproval",
-            "rid": "ri.VaultPhaseGate.requiresApproval",
+            "displayName": "RequiresPayment",
+            "rid": "ri.VaultPhaseGate.requiresPayment",
             "status": {
               "type": "active"
             },
@@ -2339,57 +2580,179 @@
         },
         "rid": "ri.VaultPhaseGate",
         "status": "ACTIVE",
-        "titleProperty": "gateId"
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kagiVaultGovernanceGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "kagiVaultGovernanceGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kagi-vault-governance-to-repository-anchor.VaultPhaseGate",
+          "objectTypeApiName": "VaultPhaseGate",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kagiVaultGovernanceDomainItems",
+          "cardinality": "MANY",
+          "displayName": "kagiVaultGovernanceDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kagi-vault-governance-to-canonical-parent.VaultPhaseGate",
+          "objectTypeApiName": "VaultPhaseGate",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiKagiVault",
-    "description": "A Palantir Foundry ontology modelling the key-less governance surface of the itonami sovereign secrets vault — phase gates, tamper-evident ledger entries, field taxonomies, and payment gates — without",
+    "description": "A Palantir Foundry ontology modelling the key-less governance surface of the itonami sovereign secrets vault — phase gates, field taxonomy, payment gates, ledger integrity, and access-governor decisio",
     "displayName": "Kagi Vault Governance Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-kagi-vault-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

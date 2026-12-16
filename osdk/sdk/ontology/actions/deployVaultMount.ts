@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deployVaultMount {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -23,8 +29,8 @@ export namespace deployVaultMount {
       nullable: true;
       type: 'timestamp';
     };
-    dispatchNamespace: {
-      displayName: 'DispatchNamespace';
+    deployStatus: {
+      displayName: 'DeployStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -34,6 +40,12 @@ export namespace deployVaultMount {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -47,20 +59,8 @@ export namespace deployVaultMount {
       nullable: false;
       type: 'string';
     };
-    guestArtifactHash: {
-      displayName: 'GuestArtifactHash';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    isHealthy: {
-      displayName: 'IsHealthy';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    mountId: {
-      displayName: 'MountId';
+    guestDigest: {
+      displayName: 'GuestDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -71,8 +71,14 @@ export namespace deployVaultMount {
       nullable: false;
       type: 'string';
     };
-    paymentGateId: {
-      displayName: 'PaymentGateId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -92,30 +98,32 @@ export namespace deployVaultMount {
   };
 
   /**
-   * Records a new deployment of the kagi worker, updating the guest artifact hash and dispatch namespace. Triggers a health check and sets isHealthy.
+   * Deploy a vault mount at its designated path. Validates the guest digest, confirms the governing phase gate is OPEN, and records the deployment in the ledger.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly deployedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly dispatchNamespace: ActionParam.PrimitiveType<'string'>;
+    readonly deployStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly guestArtifactHash: ActionParam.PrimitiveType<'string'>;
-
-    readonly isHealthy?: ActionParam.PrimitiveType<'boolean'> | null;
-
-    readonly mountId: ActionParam.PrimitiveType<'string'>;
+    readonly guestDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly mountPath: ActionParam.PrimitiveType<'string'>;
 
-    readonly paymentGateId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +133,7 @@ export namespace deployVaultMount {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records a new deployment of the kagi worker, updating the guest artifact hash and dispatch namespace. Triggers a health check and sets isHealthy.
+     * Deploy a vault mount at its designated path. Validates the guest digest, confirms the governing phase gate is OPEN, and records the deployment in the ledger.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deployVaultMount.Params,
@@ -140,30 +148,31 @@ export namespace deployVaultMount {
 }
 
 /**
- * Records a new deployment of the kagi worker, updating the guest artifact hash and dispatch namespace. Triggers a health check and sets isHealthy.
+ * Deploy a vault mount at its designated path. Validates the guest digest, confirms the governing phase gate is OPEN, and records the deployment in the ledger.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [deployedAt]
- * @param {ActionParam.PrimitiveType<"string">} dispatchNamespace
+ * @param {ActionParam.PrimitiveType<"string">} deployStatus
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} guestArtifactHash
- * @param {ActionParam.PrimitiveType<"boolean">} [isHealthy]
- * @param {ActionParam.PrimitiveType<"string">} mountId
+ * @param {ActionParam.PrimitiveType<"string">} guestDigest
  * @param {ActionParam.PrimitiveType<"string">} mountPath
- * @param {ActionParam.PrimitiveType<"string">} [paymentGateId]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface deployVaultMount extends ActionDefinition<deployVaultMount.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deployVaultMount';
-    description: 'Records a new deployment of the kagi worker, updating the guest artifact hash and dispatch namespace. Triggers a health check and sets isHealthy.';
+    description: 'Deploy a vault mount at its designated path. Validates the guest digest, confirms the governing phase gate is OPEN, and records the deployment in the ledger.';
     displayName: 'Deploy Vault Mount';
     modifiedEntities: {
       VaultMount: {

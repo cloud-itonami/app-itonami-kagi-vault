@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordGovernanceDecision {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    computedAt: {
-      displayName: 'ComputedAt';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -23,14 +23,20 @@ export namespace recordGovernanceDecision {
       nullable: false;
       type: 'timestamp';
     };
-    decisionId: {
-      displayName: 'DecisionId';
+    decidedAt: {
+      displayName: 'DecidedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    decisionOutcome: {
+      displayName: 'DecisionOutcome';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    decisionKind: {
-      displayName: 'DecisionKind';
+    decisionRationale: {
+      displayName: 'DecisionRationale';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -41,10 +47,10 @@ export namespace recordGovernanceDecision {
       nullable: false;
       type: 'boolean';
     };
-    entryId: {
-      displayName: 'EntryId';
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     executionMode: {
@@ -59,32 +65,20 @@ export namespace recordGovernanceDecision {
       nullable: false;
       type: 'string';
     };
-    inputFingerprint: {
-      displayName: 'InputFingerprint';
+    governorId: {
+      displayName: 'GovernorId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isDeterministic: {
-      displayName: 'IsDeterministic';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    mountId: {
-      displayName: 'MountId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    outputVerdict: {
-      displayName: 'OutputVerdict';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    taxonomyId: {
-      displayName: 'TaxonomyId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -104,34 +98,32 @@ export namespace recordGovernanceDecision {
   };
 
   /**
-   * Appends a new governance decision record computed by the WASM guest. Links the decision to the relevant phase gate, ledger entry, and field taxonomy inputs.
+   * Record an access-governor decision produced by the Kotoba guest decision engine. Appends a corresponding entry to the tamper-evident ledger.
    */
   export interface Params {
-    readonly computedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly decisionId: ActionParam.PrimitiveType<'string'>;
+    readonly decidedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly decisionKind: ActionParam.PrimitiveType<'string'>;
+    readonly decisionOutcome: ActionParam.PrimitiveType<'string'>;
+
+    readonly decisionRationale: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entryId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly inputFingerprint: ActionParam.PrimitiveType<'string'>;
+    readonly governorId: ActionParam.PrimitiveType<'string'>;
 
-    readonly isDeterministic?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly mountId?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly outputVerdict: ActionParam.PrimitiveType<'string'>;
-
-    readonly taxonomyId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -141,7 +133,7 @@ export namespace recordGovernanceDecision {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Appends a new governance decision record computed by the WASM guest. Links the decision to the relevant phase gate, ledger entry, and field taxonomy inputs.
+     * Record an access-governor decision produced by the Kotoba guest decision engine. Appends a corresponding entry to the tamper-evident ledger.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordGovernanceDecision.Params,
@@ -156,32 +148,31 @@ export namespace recordGovernanceDecision {
 }
 
 /**
- * Appends a new governance decision record computed by the WASM guest. Links the decision to the relevant phase gate, ledger entry, and field taxonomy inputs.
+ * Record an access-governor decision produced by the Kotoba guest decision engine. Appends a corresponding entry to the tamper-evident ledger.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [computedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} decisionId
- * @param {ActionParam.PrimitiveType<"string">} decisionKind
+ * @param {ActionParam.PrimitiveType<"timestamp">} [decidedAt]
+ * @param {ActionParam.PrimitiveType<"string">} decisionOutcome
+ * @param {ActionParam.PrimitiveType<"string">} decisionRationale
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} [entryId]
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} inputFingerprint
- * @param {ActionParam.PrimitiveType<"boolean">} [isDeterministic]
- * @param {ActionParam.PrimitiveType<"string">} [mountId]
- * @param {ActionParam.PrimitiveType<"string">} outputVerdict
- * @param {ActionParam.PrimitiveType<"string">} [taxonomyId]
+ * @param {ActionParam.PrimitiveType<"string">} governorId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordGovernanceDecision extends ActionDefinition<recordGovernanceDecision.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordGovernanceDecision';
-    description: 'Appends a new governance decision record computed by the WASM guest. Links the decision to the relevant phase gate, ledger entry, and field taxonomy inputs.';
+    description: 'Record an access-governor decision produced by the Kotoba guest decision engine. Appends a corresponding entry to the tamper-evident ledger.';
     displayName: 'Record Governance Decision';
     modifiedEntities: {
       GovernanceDecision: {

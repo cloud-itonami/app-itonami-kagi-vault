@@ -1,9 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { FieldTaxonomy } from './FieldTaxonomy.js';
-import type { VaultMount } from './VaultMount.js';
 import type { LedgerEntry } from './LedgerEntry.js';
+import type { PaymentGate } from './PaymentGate.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,35 +18,33 @@ import type {
 
 export namespace GovernanceDecision {
   export type PropertyKeys =
-    | 'computedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'decisionId'
-    | 'decisionKind'
+    | 'decidedAt'
+    | 'decisionOutcome'
+    | 'decisionRationale'
     | 'egressPermitted'
-    | 'entryId'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'inputFingerprint'
-    | 'isDeterministic'
-    | 'mountId'
-    | 'outputVerdict'
-    | 'taxonomyId'
+    | 'governorId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly fieldTaxonomy: $SingleLinkAccessor<FieldTaxonomy>;
-    readonly ledgerEntry: $SingleLinkAccessor<LedgerEntry>;
-    readonly vaultMount: $SingleLinkAccessor<VaultMount>;
+    readonly influencedPayments: PaymentGate.ObjectSet;
+    readonly sourceLedgerEntry: $SingleLinkAccessor<LedgerEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ComputedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly computedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,15 +54,21 @@ export namespace GovernanceDecision {
     /**
      *   property status: active
      *
-     *   display name: 'DecisionId'
+     *   display name: 'DecidedAt'
      */
-    readonly decisionId: $PropType['string'];
+    readonly decidedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DecisionKind'
+     *   display name: 'DecisionOutcome'
      */
-    readonly decisionKind: $PropType['string'] | undefined;
+    readonly decisionOutcome: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DecisionRationale'
+     */
+    readonly decisionRationale: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,9 +78,9 @@ export namespace GovernanceDecision {
     /**
      *   property status: active
      *
-     *   display name: 'EntryId'
+     *   display name: 'EntityId'
      */
-    readonly entryId: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -93,33 +96,21 @@ export namespace GovernanceDecision {
     /**
      *   property status: active
      *
-     *   display name: 'InputFingerprint'
+     *   display name: 'GovernorId'
      */
-    readonly inputFingerprint: $PropType['string'] | undefined;
+    readonly governorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsDeterministic'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isDeterministic: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MountId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly mountId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'OutputVerdict'
-     */
-    readonly outputVerdict: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TaxonomyId'
-     */
-    readonly taxonomyId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -153,16 +144,16 @@ export interface GovernanceDecision extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'GovernanceDecision';
-  primaryKeyApiName: 'decisionId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: GovernanceDecision.ObjectSet;
     props: GovernanceDecision.Props;
     linksType: GovernanceDecision.Links;
     strictProps: GovernanceDecision.StrictProps;
-    requiredProps: 'decisionId';
+    requiredProps: 'entityId';
     apiName: 'GovernanceDecision';
-    description: 'A pure decision record computed by the WASM guest from kagi.phase, kagi.ledger, and kagitaba.field facts. Decisions are deterministic and reproducible — the same inputs always yiel';
+    description: 'An access-governor decision record — the authoritative ruling on whether a requested operation is permitted, denied, or deferred, produced by the Kotoba guest decision engine.';
     displayName: 'Governance Decision';
     icon: {
       type: 'blueprint';
@@ -171,26 +162,25 @@ export interface GovernanceDecision extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      fieldTaxonomy: $ObjectMetadata.Link<FieldTaxonomy, false>;
-      ledgerEntry: $ObjectMetadata.Link<LedgerEntry, false>;
-      vaultMount: $ObjectMetadata.Link<VaultMount, false>;
+      influencedPayments: $ObjectMetadata.Link<PaymentGate, true>;
+      sourceLedgerEntry: $ObjectMetadata.Link<LedgerEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'decisionId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ComputedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      computedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,15 +190,21 @@ export interface GovernanceDecision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DecisionId'
+       *   display name: 'DecidedAt'
        */
-      decisionId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      decidedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DecisionKind'
+       *   display name: 'DecisionOutcome'
        */
-      decisionKind: $PropertyDef<'string', 'nullable', 'single'>;
+      decisionOutcome: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DecisionRationale'
+       */
+      decisionRationale: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,9 +214,9 @@ export interface GovernanceDecision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntryId'
+       *   display name: 'EntityId'
        */
-      entryId: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,33 +232,21 @@ export interface GovernanceDecision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'InputFingerprint'
+       *   display name: 'GovernorId'
        */
-      inputFingerprint: $PropertyDef<'string', 'nullable', 'single'>;
+      governorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsDeterministic'
+       *   display name: 'OntologyVerificationState'
        */
-      isDeterministic: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MountId'
+       *   display name: 'RepositoryAnchorId'
        */
-      mountId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'OutputVerdict'
-       */
-      outputVerdict: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TaxonomyId'
-       */
-      taxonomyId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -278,7 +262,7 @@ export interface GovernanceDecision extends $ObjectTypeDefinition {
     };
     rid: 'ri.GovernanceDecision';
     status: 'ACTIVE';
-    titleProperty: 'decisionId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -288,7 +272,7 @@ export const GovernanceDecision = {
   type: 'object',
   apiName: 'GovernanceDecision',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'decisionId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.GovernanceDecision',
